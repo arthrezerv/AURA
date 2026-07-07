@@ -1,91 +1,621 @@
 import 'package:flutter/material.dart';
 
+import '../models/post_model.dart';
+import '../services/post_service.dart';
+import '../utils/time_formatter.dart';
+import '../screens/comments_screen.dart';
+
+
+
 class PostCard extends StatelessWidget {
-  const PostCard({super.key});
+
+  final PostModel post;
+
+
+  const PostCard({
+
+    super.key,
+
+    required this.post,
+
+  });
+
+
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      color: const Color(0xFF1C1C1E),
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
+
+
+    final postService =
+    PostService();
+
+
+
+    return Container(
+
+
+      margin:
+      const EdgeInsets.symmetric(
+
+        horizontal: 12,
+
+        vertical: 8,
+
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+
+
+
+      padding:
+      const EdgeInsets.all(14),
+
+
+
+      decoration:
+      BoxDecoration(
+
+
+        color:
+        const Color(0xFF111111),
+
+
+
+        borderRadius:
+        BorderRadius.circular(18),
+
+
+      ),
+
+
+
+      child:
+      Column(
+
+
+        crossAxisAlignment:
+        CrossAxisAlignment.start,
+
+
+
         children: [
-          const ListTile(
-            leading: CircleAvatar(
-              backgroundColor: Colors.grey,
-              child: Icon(Icons.person, color: Colors.white),
-            ),
-            title: Text(
-              "Artur",
-              style: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
+
+
+
+
+          // AUTHOR
+
+
+          Row(
+
+            children: [
+
+
+
+              const CircleAvatar(
+
+                radius: 22,
+
+                backgroundColor:
+                Color(0xFF222222),
+
+
+                child:
+                Icon(
+
+                  Icons.person,
+
+                  color:
+                  Colors.white,
+
+                ),
+
               ),
-            ),
-            subtitle: Text(
-              "@artur",
-              style: TextStyle(color: Colors.white54),
-            ),
-          ),
 
-          Container(
-            height: 250,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: Colors.grey.shade800,
-            ),
-            child: const Center(
-              child: Icon(
-                Icons.image,
-                size: 70,
-                color: Colors.white38,
+
+
+
+              const SizedBox(
+                width: 12,
               ),
-            ),
-          ),
 
-          Padding(
-            padding: const EdgeInsets.all(14),
-            child: Row(
-              children: const [
-                Icon(Icons.favorite_border, color: Colors.white),
-                SizedBox(width: 20),
-                Icon(Icons.mode_comment_outlined, color: Colors.white),
-                SizedBox(width: 20),
-                Icon(Icons.send_outlined, color: Colors.white),
-                Spacer(),
-                Icon(Icons.bookmark_border, color: Colors.white),
-              ],
-            ),
-          ),
 
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 14),
-            child: Text(
-              "234 likes",
-              style: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
+
+
+              Expanded(
+
+
+                child:
+                Column(
+
+
+                  crossAxisAlignment:
+                  CrossAxisAlignment.start,
+
+
+
+                  children: [
+
+
+
+                    Text(
+
+                      post.ownerName,
+
+
+                      style:
+                      const TextStyle(
+
+
+                        color:
+                        Colors.white,
+
+
+                        fontWeight:
+                        FontWeight.bold,
+
+
+                        fontSize:
+                        16,
+
+
+                      ),
+
+                    ),
+
+
+
+
+                    Text(
+
+                      "@${post.username}",
+
+
+                      style:
+                      const TextStyle(
+
+                        color:
+                        Colors.white54,
+
+
+                        fontSize:
+                        13,
+
+                      ),
+
+                    ),
+
+
+                  ],
+
+
+                ),
+
               ),
-            ),
-          ),
 
-          const SizedBox(height: 8),
 
-          const Padding(
-            padding: EdgeInsets.fromLTRB(14, 0, 14, 16),
-            child: Text(
-              "Welcome to AURA 🚀",
-              style: TextStyle(
-                color: Colors.white70,
+
+
+              Text(
+
+                TimeFormatter.format(
+                  post.createdAt,
+                ),
+
+
+                style:
+                const TextStyle(
+
+                  color:
+                  Colors.white38,
+
+
+                  fontSize:
+                  12,
+
+                ),
+
               ),
-            ),
+
+
+            ],
+
           ),
+
+
+
+
+
+
+          const SizedBox(
+            height: 16,
+          ),
+
+
+
+
+
+
+          // TEXT
+
+
+          if(post.text.isNotEmpty)
+
+            Text(
+
+
+              post.text,
+
+
+              style:
+              const TextStyle(
+
+
+                color:
+                Colors.white,
+
+
+                fontSize:
+                16,
+
+
+                height:
+                1.4,
+
+
+              ),
+
+
+            ),
+
+
+
+
+
+
+          // IMAGES
+
+
+          if(post.images.isNotEmpty)
+
+            Padding(
+
+              padding:
+              const EdgeInsets.only(
+                top: 15,
+              ),
+
+
+              child:
+              ClipRRect(
+
+
+                borderRadius:
+                BorderRadius.circular(16),
+
+
+
+                child:
+                Image.network(
+
+
+                  post.images.first,
+
+
+                  height:
+                  260,
+
+
+                  width:
+                  double.infinity,
+
+
+                  fit:
+                  BoxFit.cover,
+
+
+
+                ),
+
+
+              ),
+
+
+            ),
+
+
+
+
+
+
+          const SizedBox(
+            height: 15,
+          ),
+
+
+
+
+
+
+          // ACTIONS
+
+
+          Row(
+
+
+            children: [
+
+
+
+
+              // LIKE
+
+
+              StreamBuilder<bool>(
+
+
+                stream:
+                postService.isLiked(
+                  post.id,
+                ),
+
+
+
+                builder:
+                    (context, snapshot){
+
+
+
+                  final liked =
+                      snapshot.data ??
+                          false;
+
+
+
+
+                  return InkWell(
+
+
+                    onTap: (){
+
+
+                      postService.toggleLike(
+
+                        postId:
+                        post.id,
+
+                      );
+
+
+                    },
+
+
+
+                    child:
+                    Row(
+
+
+                      children: [
+
+
+
+                        Icon(
+
+
+                          liked
+                              ?
+                          Icons.favorite
+                              :
+                          Icons.favorite_border,
+
+
+
+                          color:
+
+                          liked
+                              ?
+                          Colors.red
+                              :
+                          Colors.white,
+
+
+                        ),
+
+
+
+
+                        const SizedBox(
+                          width: 6,
+                        ),
+
+
+
+
+                        Text(
+
+
+                          post.likes.toString(),
+
+
+
+                          style:
+                          const TextStyle(
+
+                            color:
+                            Colors.white,
+
+                          ),
+
+
+                        ),
+
+
+                      ],
+
+
+                    ),
+
+
+                  );
+
+
+                },
+
+              ),
+
+
+
+
+
+              const SizedBox(
+                width: 25,
+              ),
+
+
+
+
+
+
+              // COMMENTS
+
+
+
+              InkWell(
+
+
+                onTap: (){
+
+
+                  Navigator.push(
+
+
+                    context,
+
+
+                    MaterialPageRoute(
+
+
+                      builder:
+                          (context) =>
+
+                          CommentsScreen(
+
+                            postId:
+                            post.id,
+
+                          ),
+
+
+                    ),
+
+
+                  );
+
+
+                },
+
+
+
+                child:
+                Row(
+
+
+                  children: [
+
+
+
+                    const Icon(
+
+                      Icons.chat_bubble_outline,
+
+                      color:
+                      Colors.white,
+
+                    ),
+
+
+
+
+                    const SizedBox(
+                      width: 6,
+                    ),
+
+
+
+
+                    Text(
+
+                      post.comments.toString(),
+
+
+
+                      style:
+                      const TextStyle(
+
+                        color:
+                        Colors.white,
+
+                      ),
+
+
+                    ),
+
+
+
+                  ],
+
+
+                ),
+
+
+              ),
+
+
+
+
+
+
+              const Spacer(),
+
+
+
+
+
+
+              IconButton(
+
+
+                onPressed: () {},
+
+
+
+                icon:
+                const Icon(
+
+                  Icons.share_outlined,
+
+                  color:
+                  Colors.white,
+
+                ),
+
+
+              ),
+
+
+            ],
+
+          ),
+
+
         ],
+
+
       ),
+
+
     );
+
+
   }
+
+
 }
